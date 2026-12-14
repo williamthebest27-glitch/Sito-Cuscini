@@ -158,7 +158,9 @@ Ogni prodotto diventa una riga con i campi obbligatori del formato ChatGPT
 
 **Prima di caricarlo, servono due cose:**
 1. Il **dominio vero** del sito in `lib/site.ts` (`SITE_URL`), al posto di `thedoubletwenty.example`.
-2. Una **foto reale** per ogni prodotto (vedi "Foto reali" sopra): ChatGPT scarta i prodotti senza immagine.
+2. Una **foto reale** per ogni prodotto: ChatGPT scarta i prodotti senza immagine.
+   Metti le foto in `public/images/products/` e aggiungi al prodotto in `data.ts`:
+   `photos: ["/images/products/onda-bamboo-1.jpg", "/images/products/onda-bamboo-2.jpg"],`
 
 **Opzione A — URL ospitato (consigliata):** a sito online, in ChatGPT scegli
 "Usa un URL ospitato" e incolla `https://<tuo-dominio>/feed/chatgpt.jsonl`.

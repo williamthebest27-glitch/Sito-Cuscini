@@ -52,6 +52,12 @@ interface ProdInput {
   specs: { label: string; value: string }[];
   materials: string[];
   tone: [string, string];
+  /**
+   * Foto reali in /public, la prima è la principale (es.
+   * ["/images/products/onda-bamboo-1.jpg"]). Senza foto si usa il placeholder;
+   * servono per il feed ChatGPT, che scarta i prodotti senza immagine.
+   */
+  photos?: string[];
   createdAt: string;
   isNew?: boolean;
   featured?: boolean;
@@ -71,10 +77,16 @@ function prod(p: ProdInput): Product {
     featured: p.featured,
     options: [],
     variants: [{ sku: p.sku, options: {}, price: p.price, stock: 100 }],
-    images: [
-      img(`${p.id}-1`, p.name.slice(0, 70), p.tone),
-      img(`${p.id}-2`, `${p.name.slice(0, 50)} — dettaglio`, T.warm2),
-    ],
+    images: p.photos?.length
+      ? p.photos.map((src, i) => ({
+          id: `${p.id}-${i + 1}`,
+          alt: i === 0 ? p.name.slice(0, 70) : `${p.name.slice(0, 50)} — foto ${i + 1}`,
+          src,
+        }))
+      : [
+          img(`${p.id}-1`, p.name.slice(0, 70), p.tone),
+          img(`${p.id}-2`, `${p.name.slice(0, 50)} — dettaglio`, T.warm2),
+        ],
     features: [],
     specs: p.specs,
     materials: p.materials,

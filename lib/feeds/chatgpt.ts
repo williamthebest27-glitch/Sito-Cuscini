@@ -125,7 +125,7 @@ export function buildChatGptFeed(
       if (!row.image_url) {
         problems.push({
           item_id: row.item_id,
-          message: `nessuna foto reale per "${product.id}": aggiungi una foto e imposta images[].src in lib/shop/data.ts`,
+          message: `nessuna foto reale per "${product.id}": metti la foto in public/images/products/ e aggiungi photos: [...] al prodotto in lib/shop/data.ts`,
         });
       }
       rows.push(row);
