@@ -1,6 +1,6 @@
 /**
  * Costanti del sito condivise (SEO, structured data, sitemap).
- * Allineate ai valori già usati in app/layout.tsx.
+ * Usate anche da app/layout.tsx: il dominio si cambia solo qui.
  */
-export const SITE_URL = "https://thedoubletwenty.example";
+export const SITE_URL = "https://www.thedoubletwenty.it";
 export const BRAND = "The Double Twenty";

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter } from "next/font/google";
+import { BRAND, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const display = Fraunces({
@@ -16,9 +17,6 @@ const sans = Inter({
   variable: "--font-sans",
   display: "swap",
 });
-
-const SITE_URL = "https://thedoubletwenty.example";
-const BRAND = "The Double Twenty";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

@@ -157,7 +157,7 @@ Ogni prodotto diventa una riga con i campi obbligatori del formato ChatGPT
 (`item_id` = ASIN, titolo, descrizione, link, foto, prezzo in EUR, disponibilità, paese).
 
 **Prima di caricarlo, servono due cose:**
-1. Il **dominio vero** del sito in `lib/site.ts` (`SITE_URL`), al posto di `thedoubletwenty.example`.
+1. Il **dominio** del sito in `lib/site.ts` (`SITE_URL`): oggi `https://www.thedoubletwenty.it`.
 2. Una **foto reale** per ogni prodotto: ChatGPT scarta i prodotti senza immagine.
    Metti le foto in `public/images/products/` e aggiungi al prodotto in `data.ts`:
    `photos: ["/images/products/onda-bamboo-1.jpg", "/images/products/onda-bamboo-2.jpg"],`
