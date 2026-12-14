@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "feed:chatgpt": "node --experimental-strip-types --no-warnings scripts/export-chatgpt-feed.mjs"
   },
   "dependencies": {
     "framer-motion": "^11.18.0",

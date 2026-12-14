@@ -147,3 +147,30 @@ git push
 Le pagine `/negozio` e `/prodotti/[slug]` sono statiche (SSG): in produzione i nuovi
 prezzi compaiono dopo la **ricostruzione** (automatica se il repo è collegato a
 Vercel/Netlify; altrimenti `npm run build && npm start`).
+
+---
+
+## 5) Vendere su ChatGPT (feed prodotti)
+
+Il feed per ChatGPT si genera dal catalogo (`lib/shop/data.ts`): non va scritto a mano.
+Ogni prodotto diventa una riga con i campi obbligatori del formato ChatGPT
+(`item_id` = ASIN, titolo, descrizione, link, foto, prezzo in EUR, disponibilità, paese).
+
+**Prima di caricarlo, servono due cose:**
+1. Il **dominio vero** del sito in `lib/site.ts` (`SITE_URL`), al posto di `thedoubletwenty.example`.
+2. Una **foto reale** per ogni prodotto (vedi "Foto reali" sopra): ChatGPT scarta i prodotti senza immagine.
+
+**Opzione A — URL ospitato (consigliata):** a sito online, in ChatGPT scegli
+"Usa un URL ospitato" e incolla `https://<tuo-dominio>/feed/chatgpt.jsonl`.
+Si aggiorna da solo quando cambi prezzi o disponibilità.
+
+**Opzione B — caricamento file:**
+```bash
+npm run feed:chatgpt
+```
+Crea `feed-export/chatgpt-feed.jsonl` (e la versione compressa `.jsonl.gz`) da caricare con
+"Esegui l'upload di un file". Il comando elenca anche cosa manca (dominio, foto).
+Va ricaricato almeno ogni 14 giorni.
+
+I nomi dei campi sono in `lib/feeds/chatgpt.ts`: se il formato di ChatGPT
+("Visualizza il formato del feed di prodotti") cambia, si corregge solo lì.
