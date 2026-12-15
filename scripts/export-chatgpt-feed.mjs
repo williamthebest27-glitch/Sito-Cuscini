@@ -6,10 +6,12 @@
  *   npm run feed:chatgpt -- --catalogo   # dal catalogo del sito Next.js
  *
  * Il negozio è https://thedoubletwenty.it; per un altro indirizzo imposta
- * WC_STORE_URL. Crea feed-export/chatgpt-feed.jsonl e stampa i problemi da
- * risolvere prima del caricamento.
+ * WC_STORE_URL. Crea feed-export/chatgpt-feed.jsonl.gz (JSONL compresso:
+ * ChatGPT accetta .parquet, .jsonl.gz, .csv.gz, .tsv.gz, .csv, .tsv, .txt, ma
+ * non .jsonl semplice) e stampa i problemi da risolvere prima del caricamento.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
+import { gzipSync } from "node:zlib";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -22,7 +24,9 @@ import {
 } from "../lib/feeds/chatgpt.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const outFile = join(root, "feed-export", "chatgpt-feed.jsonl");
+const outFile = join(root, "feed-export", "chatgpt-feed.jsonl.gz");
+/** Limite di ChatGPT, anche dopo la decompressione. */
+const MAX_BYTES = 20 * 1024 * 1024;
 const fromCatalog = process.argv.includes("--catalogo");
 
 async function fetchWooProducts(storeUrl) {
@@ -54,10 +58,17 @@ if (fromCatalog) {
 }
 
 const { rows, problems } = result;
+const jsonl = Buffer.from(toJsonl(rows), "utf8");
+if (jsonl.length > MAX_BYTES) {
+  problems.push({
+    item_id: "*",
+    message: `il feed decompresso pesa ${(jsonl.length / 1048576).toFixed(1)} MiB, oltre i 20 MiB ammessi: usa URL ospitato o SFTP`,
+  });
+}
 mkdirSync(dirname(outFile), { recursive: true });
-writeFileSync(outFile, toJsonl(rows));
+writeFileSync(outFile, gzipSync(jsonl));
 
-console.log(`${rows.length} prodotti esportati in feed-export/chatgpt-feed.jsonl`);
+console.log(`${rows.length} prodotti esportati in feed-export/chatgpt-feed.jsonl.gz`);
 if (problems.length) {
   console.log(`\n${problems.length} problemi da risolvere prima di caricare il feed:`);
   for (const p of problems) console.log(`  - [${p.item_id}] ${p.message}`);

@@ -160,8 +160,8 @@ reali, come richiede ChatGPT. I prodotti di altri domini serviti dallo stesso Wo
 ```bash
 npm run feed:chatgpt
 ```
-Crea `feed-export/chatgpt-feed.jsonl`: è il file da caricare in ChatGPT con
-"Esegui l'upload di un file". Il comando elenca anche eventuali problemi
+Crea `feed-export/chatgpt-feed.jsonl.gz`: è il file da caricare in ChatGPT con
+"Esegui l'upload di un file" (ChatGPT non accetta il `.jsonl` non compresso; massimo 20 MiB). Il comando elenca anche eventuali problemi
 (prodotti senza foto, descrizione o prezzo in WooCommerce).
 
 - **Rigenera e ricarica il file** quando cambi prezzi o disponibilità, e comunque
