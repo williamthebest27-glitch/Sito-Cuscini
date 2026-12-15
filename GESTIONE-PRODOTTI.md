@@ -152,27 +152,29 @@ Vercel/Netlify; altrimenti `npm run build && npm start`).
 
 ## 5) Vendere su ChatGPT (feed prodotti)
 
-Il feed per ChatGPT si genera dal catalogo (`lib/shop/data.ts`): non va scritto a mano.
-Ogni prodotto diventa una riga con i campi obbligatori del formato ChatGPT
-(`item_id` = ASIN, titolo, descrizione, link, foto, prezzo in EUR, disponibilità, paese).
+Il feed per ChatGPT si genera dal **negozio WooCommerce online** (https://thedoubletwenty.it):
+titoli, descrizioni, prezzi, disponibilità, foto e link sono quelli delle pagine prodotto
+reali, come richiede ChatGPT. I prodotti di altri domini serviti dallo stesso WordPress
+(es. nutrexlab.it) vengono esclusi.
 
-**Prima di caricarlo, servono due cose:**
-1. Il **dominio** del sito in `lib/site.ts` (`SITE_URL`): oggi `https://www.thedoubletwenty.it`.
-2. Una **foto reale** per ogni prodotto: ChatGPT scarta i prodotti senza immagine.
-   Metti le foto in `public/images/products/` e aggiungi al prodotto in `data.ts`:
-   `photos: ["/images/products/onda-bamboo-1.jpg", "/images/products/onda-bamboo-2.jpg"],`
-
-**Opzione A — URL ospitato (consigliata):** a sito online, in ChatGPT scegli
-"Usa un URL ospitato" e incolla `https://<tuo-dominio>/feed/chatgpt.jsonl`.
-Si aggiorna da solo quando cambi prezzi o disponibilità.
-
-**Opzione B — caricamento file:**
 ```bash
 npm run feed:chatgpt
 ```
-Crea `feed-export/chatgpt-feed.jsonl` (e la versione compressa `.jsonl.gz`) da caricare con
-"Esegui l'upload di un file". Il comando elenca anche cosa manca (dominio, foto).
-Va ricaricato almeno ogni 14 giorni.
+Crea `feed-export/chatgpt-feed.jsonl`: è il file da caricare in ChatGPT con
+"Esegui l'upload di un file". Il comando elenca anche eventuali problemi
+(prodotti senza foto, descrizione o prezzo in WooCommerce).
 
-I nomi dei campi sono in `lib/feeds/chatgpt.ts`: se il formato di ChatGPT
-("Visualizza il formato del feed di prodotti") cambia, si corregge solo lì.
+- **Rigenera e ricarica il file** quando cambi prezzi o disponibilità, e comunque
+  almeno ogni 14 giorni.
+- **Nomi doppi:** in WooCommerce i modelli Doppia Onda "pieno" e "forato" hanno lo
+  stesso nome. Conviene aggiungere "Pieno"/"Forato" al nome sul sito, poi rigenerare.
+- **Dominio:** le pagine prodotto stanno su `thedoubletwenty.it` (senza www): il dominio
+  verificato in ChatGPT deve coprire anche quello.
+- **Paesi:** secondo il formato ufficiale, il caricamento standard oggi mostra i prodotti
+  negli Stati Uniti; altri paesi (Italia/EUR) solo dopo conferma di OpenAI.
+
+Formato ufficiale: https://developers.openai.com/commerce/specs/file-upload/products.
+Il codice è in `lib/feeds/chatgpt.ts`.
+
+Il sito Next.js di questo repository ha un suo feed (`/feed/chatgpt.jsonl`, oppure
+`npm run feed:chatgpt -- --catalogo`), utile solo quando sarà lui il sito online.

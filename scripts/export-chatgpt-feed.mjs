@@ -2,38 +2,62 @@
  * Esporta il feed prodotti per ChatGPT in un file da caricare con
  * "Esegui l'upload di un file con i dati dei prodotti".
  *
- *   npm run feed:chatgpt
+ *   npm run feed:chatgpt                 # dal negozio online (WooCommerce)
+ *   npm run feed:chatgpt -- --catalogo   # dal catalogo del sito Next.js
  *
- * Crea feed-export/chatgpt-feed.jsonl e feed-export/chatgpt-feed.jsonl.gz
- * e stampa i problemi da risolvere prima del caricamento.
+ * Il negozio è https://thedoubletwenty.it; per un altro indirizzo imposta
+ * WC_STORE_URL. Crea feed-export/chatgpt-feed.jsonl e stampa i problemi da
+ * risolvere prima del caricamento.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
-import { gzipSync } from "node:zlib";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { PRODUCTS } from "../lib/shop/data.ts";
 import { BRAND, SITE_URL } from "../lib/site.ts";
-import { buildChatGptFeed, toJsonl } from "../lib/feeds/chatgpt.ts";
+import {
+  buildChatGptFeed,
+  buildChatGptFeedFromWooCommerce,
+  toJsonl,
+} from "../lib/feeds/chatgpt.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const outDir = join(root, "feed-export");
+const outFile = join(root, "feed-export", "chatgpt-feed.jsonl");
+const fromCatalog = process.argv.includes("--catalogo");
 
-const { rows, problems } = buildChatGptFeed(PRODUCTS, { siteUrl: SITE_URL, brand: BRAND });
-
-if (/\.example(\/|$)/.test(SITE_URL)) {
-  problems.unshift({
-    item_id: "*",
-    message: `SITE_URL è ancora un segnaposto (${SITE_URL}): metti il dominio vero in lib/site.ts`,
-  });
+async function fetchWooProducts(storeUrl) {
+  const all = [];
+  for (let page = 1; ; page++) {
+    const url = `${storeUrl}/wp-json/wc/store/v1/products?per_page=100&page=${page}`;
+    const res = await fetch(url, { headers: { Accept: "application/json" } });
+    if (!res.ok) throw new Error(`${url} → HTTP ${res.status}`);
+    const batch = await res.json();
+    all.push(...batch);
+    const totalPages = Number(res.headers.get("x-wp-totalpages") ?? 1);
+    if (page >= totalPages || batch.length === 0) return all;
+  }
 }
 
-const jsonl = toJsonl(rows);
-mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, "chatgpt-feed.jsonl"), jsonl);
-writeFileSync(join(outDir, "chatgpt-feed.jsonl.gz"), gzipSync(jsonl));
+let result;
+if (fromCatalog) {
+  result = buildChatGptFeed(PRODUCTS, { siteUrl: SITE_URL, brand: BRAND });
+} else {
+  const storeUrl = (process.env.WC_STORE_URL || "https://thedoubletwenty.it").replace(/\/+$/, "");
+  const products = await fetchWooProducts(storeUrl);
+  result = buildChatGptFeedFromWooCommerce(products, { storeUrl, brand: BRAND });
+  if (result.skipped.length) {
+    console.log(
+      `Esclusi ${result.skipped.length} prodotti con pagina su un altro dominio ` +
+        `(${[...new Set(result.skipped.map((p) => new URL(p.permalink).hostname))].join(", ")}).`,
+    );
+  }
+}
 
-console.log(`${rows.length} prodotti esportati in feed-export/chatgpt-feed.jsonl(.gz)`);
+const { rows, problems } = result;
+mkdirSync(dirname(outFile), { recursive: true });
+writeFileSync(outFile, toJsonl(rows));
+
+console.log(`${rows.length} prodotti esportati in feed-export/chatgpt-feed.jsonl`);
 if (problems.length) {
   console.log(`\n${problems.length} problemi da risolvere prima di caricare il feed:`);
   for (const p of problems) console.log(`  - [${p.item_id}] ${p.message}`);
